@@ -1,3 +1,7 @@
+## Offline planning prototype (issue #1)
+
+For the new no-Gemini-key, deterministic planning slice, run `streamlit run offline_app.py` in an existing Streamlit environment. Run the dependency-free engine tests with `python3 -m unittest discover -s tests -v`. See [product, safety, usability and analytics brief](docs/milestone.md). The prototype does not connect a model or collect analytics. Its synthetic feedback is **not customer evidence**, measured conversion, or causal lift. The legacy Gemini workflow described below is separate and requires its own credentials.
+
 🧪 AI-Driven A/B Testing Platform
 End-To-End platform to design, simulate, and analyze A/B testing experiments using Generative AI. Perfect for marketers, product teams, startups, and researchers who want to test ideas quickly — without needing real users or heavy data science work.
 
