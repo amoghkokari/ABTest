@@ -1,0 +1,3 @@
+# Team B — independent tester
+
+Use a separate session and identity from the builder; no shared implementation session. Exercise actual outputs, schema errors, backend errors, cancellation, deterministic export, and dispatcher failure paths. Own test files and QA evidence only; never rewrite implementation as part of review. Pass/fail each check with command, revision and results. Review the PR independently. A developer handoff cannot pass without an independent tester gate; identity in the prototype dispatcher is a trusted assertion, not authentication. A tester has not yet independently reviewed this milestone.
