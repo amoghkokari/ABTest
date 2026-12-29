@@ -1,1 +1,592 @@
-undefined
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ABTest Console</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --surface: #ffffff; --surface-2: #f0f2f8; --border: #e4e8f1;
+    --text: #1c2434; --muted: #5f6b81; --faint: #8a94a8;
+    --accent: #4f5fe0; --control: #3b82f6; --treatment: #0fa97e; --danger: #e5484d;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(28,36,52,0.06), 0 4px 16px rgba(28,36,52,0.05);
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--text); background: var(--bg); font-size: 15px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; }
+  .num, td.num { font-variant-numeric: tabular-nums; }
+
+  header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  .topbar { max-width: 1000px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .brand .mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #4f5fe0, #7c5fe0); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; }
+  .brand small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; }
+  nav { display: flex; gap: 4px; margin-left: 8px; }
+  nav button { font: inherit; color: var(--muted); background: none; border: none; padding: 8px 13px; border-radius: 10px; cursor: pointer; font-size: 13.5px; font-weight: 500; }
+  nav button:hover { color: var(--text); background: var(--surface-2); }
+  nav button[aria-selected="true"] { color: #fff; background: var(--accent); }
+  .data-badge { margin-left: auto; font-size: 11.5px; color: var(--faint); border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 4px 11px; }
+
+  main { max-width: 1000px; margin: 0 auto; padding: 26px 24px 10px; }
+  .card { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: var(--radius); padding: 22px; }
+  .card h2 { font-size: 16.5px; font-weight: 650; margin-bottom: 4px; }
+  .card .explain { color: var(--muted); font-size: 13.5px; margin-bottom: 14px; max-width: 720px; }
+  .grid { display: grid; gap: 16px; }
+  .cols-2 { grid-template-columns: 3fr 2fr; }
+  @media (max-width: 900px) { .cols-2 { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpis { display: grid; gap: 16px; grid-template-columns: repeat(5, 1fr); }
+
+  .qa { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; }
+  .qa .verdict-word { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .qa h1 { font-size: 24px; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 10px; }
+  .qa p { color: var(--muted); font-size: 14.5px; max-width: 780px; }
+  .qa p b { color: var(--text); }
+
+  .kpi { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: 14px; padding: 14px 16px; }
+  .kpi .label { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi .value { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; }
+  .kpi .hint { color: var(--faint); font-size: 12px; margin-top: 2px; }
+  .kpi.t .value { color: var(--treatment); }
+  .kpi.c .value { color: var(--control); }
+
+  .inputs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .inputs { grid-template-columns: repeat(2, 1fr); } }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .field input { width: 100%; font: inherit; font-variant-numeric: tabular-nums; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); }
+  .field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .meta-row { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 14px; }
+  .meta-row .field { min-width: 180px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--faint); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--surface-2); }
+  tr:last-child td { border-bottom: none; }
+  tr.hl td { background: rgba(15, 169, 126, 0.07); }
+  tr.hl td:first-child { box-shadow: inset 3px 0 0 var(--treatment); }
+  .pill { font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .pill.ok { background: rgba(15, 169, 126, 0.13); color: #0b7a5b; }
+  .pill.no { background: var(--surface-2); color: var(--muted); }
+  .pill.stop { background: rgba(229, 72, 77, 0.12); color: #b3272c; }
+
+  .meaning { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  @media (max-width: 900px) { .meaning { grid-template-columns: repeat(2, 1fr); } }
+  .meaning .m-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .meaning b { display: block; font-size: 16.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .meaning .m-hint { font-size: 11.5px; color: var(--faint); line-height: 1.4; margin-top: 1px; }
+
+  .note { color: var(--faint); font-size: 12.5px; margin-top: 12px; }
+  .note code { font-family: var(--mono); font-size: 11.5px; background: var(--surface-2); border-radius: 5px; padding: 1px 6px; }
+  .controls { display: grid; gap: 18px; margin-bottom: 8px; }
+  .ctl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .ctl output { color: var(--accent); font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .result-kpis { display: flex; gap: 30px; flex-wrap: wrap; margin: 18px 0 6px; }
+  .result-kpis b { display: block; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .result-kpis span { color: var(--muted); font-size: 12.5px; }
+
+  footer { max-width: 1000px; margin: 0 auto; padding: 8px 24px 36px; color: var(--faint); font-size: 12.5px; }
+  .hidden { display: none; }
+  svg text { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+  .add-variant { font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); background: none; border: 1px dashed var(--accent); border-radius: 10px; padding: 7px 14px; cursor: pointer; margin-top: 12px; }
+  .add-variant:hover { background: rgba(79, 95, 224, 0.06); }
+  .rm { font: inherit; color: var(--danger); background: none; border: none; cursor: pointer; font-size: 13px; padding: 2px 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="brand"><div class="mark">AB</div><div>ABTest Console<small>runs entirely in your browser</small></div></div>
+    <nav aria-label="Sections">
+      <button id="tab-analyze" aria-selected="true" onclick="showTab('analyze')">Analyze</button>
+      <button id="tab-multitest" aria-selected="false" onclick="showTab('multitest')">Multitest</button>
+      <button id="tab-plan" aria-selected="false" onclick="showTab('plan')">Plan</button>
+    </nav>
+    <span class="data-badge">no server · nothing leaves this page</span>
+  </div>
+</header>
+
+<main>
+  <!-- ================= ANALYZE ================= -->
+  <section id="analyze">
+    <div class="qa" id="verdict">
+      <div class="verdict-word" id="verdict-word">—</div>
+      <h1 id="verdict-headline">Enter your numbers</h1>
+      <p id="verdict-body">Type the successes (conversions) and users for each version below. Everything recomputes as you type.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h2>Your experiment</h2>
+      <p class="explain">Successes = the count you care about (conversions, signups, clicks). Users = how many people saw each version.</p>
+      <div class="inputs">
+        <div class="field"><label for="a-succ">Old page · successes</label><input id="a-succ" type="number" min="0" value="613" oninput="recalc()"></div>
+        <div class="field"><label for="a-n">Old page · users</label><input id="a-n" type="number" min="1" value="6650" oninput="recalc()"></div>
+        <div class="field"><label for="b-succ">New page · successes</label><input id="b-succ" type="number" min="0" value="834" oninput="recalc()"></div>
+        <div class="field"><label for="b-n">New page · users</label><input id="b-n" type="number" min="1" value="6650" oninput="recalc()"></div>
+      </div>
+      <div class="meta-row">
+        <div class="field"><label for="alpha">Strictness (α)</label><input id="alpha" type="number" min="0.001" max="0.2" step="0.005" value="0.05" oninput="recalc()"></div>
+        <div class="field"><label for="baseline">Baseline rate guess</label><input id="baseline" type="number" min="0.001" max="0.999" step="0.005" value="0.10" oninput="recalc()"></div>
+        <div class="field"><label for="mde">Smallest change worth detecting (+ pp)</label><input id="mde" type="number" min="0.001" max="0.5" step="0.005" value="0.02" oninput="recalc()"></div>
+      </div>
+      <div class="controls" style="margin-top:16px">
+        <div class="ctl"><label>How far through the planned sample are you? <output id="o-frac">75%</output></label>
+          <input type="range" id="frac" min="5" max="100" step="5" value="75" oninput="recalc()"></div>
+      </div>
+    </div>
+
+    <div class="kpis" style="margin-bottom:16px" id="kpi-row"></div>
+
+    <div class="card">
+      <h2>Reading the numbers</h2>
+      <div class="meaning" id="meaning"></div>
+      <p class="note" id="seq-note">—</p>
+    </div>
+  </section>
+
+  <!-- ================= MULTITEST ================= -->
+  <section id="multitest" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <h2>Compare several versions at once</h2>
+      <p class="explain">Each variant is tested against the control. Holm–Bonferroni correction keeps the overall
+      false-alarm rate at α even with many variants. Add or remove rows; the verdicts update as you type.</p>
+      <table id="mt-inputs">
+        <thead><tr><th>Arm</th><th>Successes</th><th>Users</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button class="add-variant" onclick="addVariant()">+ add variant</button>
+    </div>
+    <div class="card">
+      <h2>Who actually wins?</h2>
+      <table id="mt-table">
+        <thead><tr><th>Arm</th><th>Conversion rate</th><th>Raw p-value</th><th>Corrected p-value</th><th>Verdict</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">Numbers come from the same formulas as <code>abtest.experiment_stats.holm_bonferroni</code>,
+      verified test-first against the Python library.</p>
+    </div>
+  </section>
+
+  <!-- ================= PLAN ================= -->
+  <section id="plan" class="hidden">
+    <div class="grid cols-2">
+      <div class="card">
+        <h2>How many users does the next test need?</h2>
+        <p class="explain">Small improvements need big samples. Drag the sliders to plan a test that
+        can actually detect the change you care about.</p>
+        <div class="controls">
+          <div class="ctl"><label>Baseline conversion rate <output id="p-base">10.0%</output></label>
+            <input type="range" id="r-base" min="2" max="40" step="0.5" value="10" oninput="recalcPlan()"></div>
+          <div class="ctl"><label>Smallest improvement worth detecting <output id="p-mde">+2 pp</output></label>
+            <input type="range" id="r-mde" min="0.5" max="10" step="0.25" value="2" oninput="recalcPlan()"></div>
+          <div class="ctl"><label>Chance of catching a real change <output id="p-power">80%</output></label>
+            <input type="range" id="r-power" min="70" max="95" step="1" value="80" oninput="recalcPlan()"></div>
+          <div class="ctl"><label>Strictness (α, false-alarm rate) <output id="p-alpha">0.05</output></label>
+            <input type="range" id="r-alpha" min="1" max="20" step="0.5" value="5" oninput="recalcPlan()"></div>
+        </div>
+        <div class="result-kpis">
+          <div><b class="num" id="p-n">3,841</b><span>users per version</span></div>
+          <div><b class="num" id="p-days">8</b><span>days at 500 visitors/day/version</span></div>
+        </div>
+        <p class="note">Same formula as <code>abtest.experiment_stats.required_sample_size</code>.</p>
+      </div>
+      <div class="card">
+        <h2>Chance of catching the change, by sample size</h2>
+        <p class="explain">The curve rises fast at first, then flattens: past a point, extra users buy very little certainty.</p>
+        <div id="power-chart"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  The full statistics core of the <b>abtest</b> Python library, ported to JavaScript and verified test-first against it
+  (<code>tests/test_console_stats.js</code>). One HTML file: no server, no backend, nothing uploaded anywhere.
+  Free to host anywhere static files work, including GitHub Pages.
+</footer>
+
+<script id="stats-core">
+"use strict";
+// ============================================================ stats core (JS port)
+// Port of abtest/experiment_stats.py. Verified against the Python library on a
+// fixed grid by tests/test_console_stats.js. Keep this block self-contained
+// and dependency-free.
+var NS = "http://www.w3.org/2000/svg";
+
+function erf(x) {
+  // Maclaurin series with term recurrence; converges fast for |x| <= 2.
+  var t = x, sum = x, x2 = x * x;
+  for (var n = 1; n < 60; n++) {
+    t *= -x2 / n;
+    var term = t / (2 * n + 1);
+    sum += term;
+    if (Math.abs(term) <= 1e-17 * Math.abs(sum)) break;
+  }
+  return 2 / Math.sqrt(Math.PI) * sum;
+}
+function normCdf(x) {
+  // Central region (|x| < 2): erf series, double precision.
+  // Tails (|x| >= 2): Laplace continued fraction for the Mills ratio, also
+  // machine-precision there, so early-look sequential boundaries stay exact.
+  var ax = Math.abs(x);
+  if (ax < 2) {
+    var v = 0.5 * (erf(x / Math.SQRT2));
+    return 0.5 + v;
+  }
+  var phi = 0.3989422804014327 * Math.exp(-ax * ax / 2);
+  var r = 0;
+  for (var k = 200; k >= 1; k--) r = k / (ax + r);
+  var q = phi / (ax + r);
+  return x >= 0 ? 1 - q : q;
+}
+function normInv(p) {
+  if (p <= 0) return -Infinity;
+  if (p >= 1) return Infinity;
+  var lo = -10, hi = 10;
+  for (var i = 0; i < 100; i++) {
+    var mid = (lo + hi) / 2;
+    if (normCdf(mid) < p) lo = mid; else hi = mid;
+    if (hi - lo < 1e-12) break;
+  }
+  var z = (lo + hi) / 2;
+  for (var j = 0; j < 3; j++) {
+    z = z - (normCdf(z) - p) * Math.exp(z * z / 2) * 2.5066282746310002;
+  }
+  return z;
+}
+// Lanczos approximation, g=7 (double precision, ~1e-13 relative).
+var LANCZOS_G = 7;
+var LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+  771.32342877765313, -176.61502916214059, 12.507343278686905,
+  -0.13857109526572012, 9.984369578019576e-6, 1.5056327351493116e-7];
+function lnGamma(x) {
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lnGamma(1 - x);
+  x -= 1;
+  var a = LANCZOS[0];
+  var t = x + LANCZOS_G + 0.5;
+  for (var i = 1; i < LANCZOS.length; i++) a += LANCZOS[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+function logBetaFn(x, y) { return lnGamma(x) + lnGamma(y) - lnGamma(x + y); }
+
+function twoProportionZTest(sa, na, sb, nb) {
+  var pa = sa / na, pb = sb / nb;
+  var pooled = (sa + sb) / (na + nb);
+  var se = Math.sqrt(pooled * (1 - pooled) * (1 / na + 1 / nb));
+  if (se === 0) throw new Error("degenerate variance: both arms all-zero or all-one");
+  var z = (pb - pa) / se;
+  return { z: z, p_two_sided: 2 * normCdf(-Math.abs(z)), delta: pb - pa };
+}
+function alphaSpending(t, method, overallAlpha) {
+  if (!(t > 0 && t <= 1)) throw new Error("information_fraction must lie in (0, 1]");
+  overallAlpha = overallAlpha === undefined ? 0.05 : overallAlpha;
+  if (method === "obrien_fleming" || method === undefined) {
+    var boundary = normInv(1 - overallAlpha / 2) / Math.sqrt(t);
+    return 2 - 2 * normCdf(boundary);
+  }
+  if (method === "pocock") {
+    return overallAlpha * Math.log(1 + (Math.E - 1) * t);
+  }
+  throw new Error("unsupported spending method: " + method);
+}
+function sequentialCheck(p, t, method, overallAlpha) {
+  var spent = alphaSpending(t, method, overallAlpha);
+  return { stop: p <= spent, cumulative_alpha: spent, boundary_p: spent,
+           decision: p <= spent ? "reject" : "continue" };
+}
+function betaPosterior(s, n, priorAlpha, priorBeta) {
+  priorAlpha = priorAlpha === undefined ? 1 : priorAlpha;
+  priorBeta = priorBeta === undefined ? 1 : priorBeta;
+  return [s + priorAlpha, n - s + priorBeta];
+}
+function betaPdf(x, a, b) {
+  if (x <= 0 || x >= 1) return 0;
+  return Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x) - logBetaFn(a, b));
+}
+function posteriorCredibleInterval(s, n, level) {
+  level = level === undefined ? 0.95 : level;
+  var ab = betaPosterior(s, n), a = ab[0], b = ab[1];
+  var STEPS = 10000, step = 1 / STEPS;
+  var cdf = [0];
+  for (var i = 1; i <= STEPS; i++) {
+    var x = i / STEPS;
+    cdf.push(cdf[i - 1] + 0.5 * (betaPdf(x - step, a, b) + betaPdf(x, a, b)) * step);
+  }
+  var total = cdf[STEPS];
+  var loT = (1 - level) / 2, hiT = 1 - (1 - level) / 2;
+  var lo = 0, hi = 0;
+  for (var j = 0; j <= STEPS; j++) {
+    if (cdf[j] / total >= loT) { lo = j / STEPS; break; }
+  }
+  for (var k = 0; k <= STEPS; k++) {
+    if (cdf[k] / total >= hiT) { hi = k / STEPS; break; }
+  }
+  return [lo, hi];
+}
+function probabilityBBeatsA(sa, na, sb, nb) {
+  var A = betaPosterior(sa, na), B = betaPosterior(sb, nb);
+  var aA = A[0], bA = A[1], aB = B[0], bB = B[1];
+  if (aB !== Math.floor(aB) || aA !== Math.floor(aA)) throw new Error("closed form requires integer-valued posterior shapes");
+  var logNorm = logBetaFn(aA, bA);
+  var total = 0;
+  for (var i = 0; i < aB; i++) {
+    var logTerm = logBetaFn(aA + i, bA + bB) - Math.log(bB + i) - logBetaFn(1 + i, bB) - logNorm;
+    if (logTerm > -745) total += Math.exp(logTerm);
+  }
+  return Math.min(1, Math.max(0, total));
+}
+function requiredN(base, mde, alpha, power) {
+  alpha = alpha === undefined ? 0.05 : alpha;
+  power = power === undefined ? 0.8 : power;
+  var za = normInv(1 - alpha / 2), zp = normInv(power);
+  var p1 = base, p2 = base + mde, pbar = (p1 + p2) / 2;
+  var num = Math.pow(za * Math.sqrt(2 * pbar * (1 - pbar)) + zp * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2)), 2);
+  return Math.ceil(num / (mde * mde));
+}
+function achievedPower(n, base, mde, alpha) {
+  alpha = alpha === undefined ? 0.05 : alpha;
+  var p1 = base, p2 = base + mde;
+  var se = Math.sqrt((p1 * (1 - p1) + p2 * (1 - p2)) / n);
+  return normCdf(mde / se - normInv(1 - alpha / 2));
+}
+function bonferroniThreshold(alpha, m) { return alpha / m; }
+function holmBonferroni(ps, alpha) {
+  alpha = alpha === undefined ? 0.05 : alpha;
+  if (!ps.length) return [];
+  var m = ps.length;
+  var order = ps.map(function (p, i) { return i; })
+    .sort(function (i, j) { return ps[i] - ps[j]; });
+  var adjusted = new Array(m).fill(0);
+  var running = 0;
+  order.forEach(function (idx, rank) {
+    var candidate = (m - rank) * ps[idx];
+    running = Math.max(running, candidate);
+    adjusted[idx] = Math.min(1, running);
+  });
+  return adjusted.map(function (a) { return { adjusted_p: a, rejected: a <= alpha }; });
+}
+</script>
+
+<script id="app-ui">
+"use strict";
+// ============================================================ UI
+function el(name, attrs, parent) {
+  var e = document.createElementNS(NS, name);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function fmt(v, d) { return v.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function fmtP(v) { return v >= 0.001 ? v.toFixed(4) : v.toExponential(2); }
+function num(id) { var v = parseFloat(document.getElementById(id).value); return isNaN(v) ? null : v; }
+
+function recalc() {
+  var sa = num("a-succ"), na = num("a-n"), sb = num("b-succ"), nb = num("b-n");
+  var alpha = num("alpha") || 0.05, base = num("baseline") || 0.10, mde = num("mde") || 0.02;
+  var frac = num("frac") || 75;
+  document.getElementById("o-frac").textContent = frac + "%";
+  var word = document.getElementById("verdict-word");
+  var head = document.getElementById("verdict-headline");
+  var body = document.getElementById("verdict-body");
+  function fail(title, msg) {
+    word.textContent = "Hold on";
+    word.style.color = "var(--danger)";
+    head.textContent = title;
+    body.textContent = msg;
+    document.getElementById("kpi-row").innerHTML = "";
+    document.getElementById("meaning").innerHTML = "";
+    document.getElementById("seq-note").textContent = "";
+  }
+  if (sa === null || na === null || sb === null || nb === null) return;
+  if (na < 1 || nb < 1 || sa < 0 || sb < 0 || sa > na || sb > nb) {
+    fail("Check your numbers.", "Successes can't be negative or larger than the number of users, and each version needs at least one user.");
+    return;
+  }
+  var z, pb, ci;
+  try {
+    z = twoProportionZTest(sa, na, sb, nb);
+    pb = probabilityBBeatsA(sa, na, sb, nb);
+    ci = posteriorCredibleInterval(sb, nb);
+  } catch (e) {
+    fail("Not enough data yet.", "With these numbers both versions have exactly the same rate (all zeros or all ones), so there is nothing to compare yet. Keep collecting.");
+    return;
+  }
+  var seq = sequentialCheck(z.p_two_sided, frac / 100, "obrien_fleming", alpha);
+  var nReq = requiredN(base, mde, alpha, 0.8);
+  var power = achievedPower(Math.min(na, nb), base, mde, alpha);
+
+  var pa = sa / na, pbRate = sb / nb, lift = z.delta;
+  var rel = pa > 0 ? lift / pa : 0;
+  var bBetter = z.delta > 0, significant = z.p_two_sided < alpha;
+
+  var win = bBetter;
+  var winner = win ? "the new page" : "the old page";
+  var loser = win ? "old" : "new";
+  var winRate = win ? pbRate : pa, loseRate = win ? pa : pbRate;
+  if (significant) {
+    word.textContent = "Verdict";
+    word.style.color = "var(--treatment)";
+    head.innerHTML = winner.charAt(0).toUpperCase() + winner.slice(1) + " wins. Ship it." + (seq.stop ? " (and the daily check already allowed an early call)" : "");
+    body.innerHTML = "<b>" + fmt(winRate * 100, 2) + "%</b> vs <b>" + fmt(loseRate * 100, 2) + "%</b> conversion, a " +
+      (winRate - loseRate > 0 ? "+" : "") + fmt(rel * 100, 1) + "% relative difference. The chance this gap is luck is " +
+      "<b>" + fmtP(z.p_two_sided) + "</b>, far below the " + alpha + " bar. The probability that " + winner +
+      " is truly better is <b>" + fmt(pb * 100, 2) + "%</b>.";
+  } else {
+    word.textContent = "Verdict";
+    word.style.color = "var(--danger)";
+    head.textContent = "No clear winner yet. Keep collecting.";
+    var need = Math.max(0, nReq - Math.max(na, nb));
+    body.innerHTML = "So far: " + fmt(pbRate * 100, 2) + "% vs " + fmt(pa * 100, 2) +
+      "%, but the gap is not conclusive (chance of luck: <b>" + fmtP(z.p_two_sided) + "</b>, needs to be under " + alpha + ")." +
+      (need > 0 ? " To detect a " + fmt(mde * 100, 2) + " pp change you planned for about <b>" + nReq.toLocaleString() + "</b> users per version; you have " + Math.max(na, nb).toLocaleString() + ", so roughly <b>" + Math.ceil(need).toLocaleString() + "</b> more." : " You already have more users than the plan needed, so this looks like a true no-difference result.");
+  }
+
+  document.getElementById("kpi-row").innerHTML =
+    kpi("c", "Old page", fmt(pa * 100, 2) + "%", fmt(sa, 0) + " of " + fmt(na, 0)) +
+    kpi("t", "New page", fmt(pbRate * 100, 2) + "%", fmt(sb, 0) + " of " + fmt(nb, 0)) +
+    kpi("", "Improvement", (lift >= 0 ? "+" : "") + fmt(lift * 100, 2) + " pp", "relative: " + (rel >= 0 ? "+" : "") + fmt(rel * 100, 1) + "%") +
+    kpi("", "Chance it's real", fmt(pb * 100, 1) + "%", "probability the winner is truly better") +
+    kpi("", "Users per version", fmt(Math.min(na, nb), 0), "plan called for " + nReq.toLocaleString());
+
+  document.getElementById("meaning").innerHTML =
+    mean("Evidence strength", fmt(Math.abs(z.z), 2), "z-score: how far apart the versions are, in standard deviations. Above ~2 is convincing.") +
+    mean("Luck probability", fmtP(z.p_two_sided), "the chance of seeing this gap if the versions were actually equal.") +
+    mean("Winner's true rate", fmt(ci[0] * 100, 1) + "% – " + fmt(ci[1] * 100, 1) + "%", "95% credible interval for the " + (win ? "new" : "old") + " page's real rate.") +
+    mean("Users needed", nReq.toLocaleString(), "per version to catch a " + fmt(mde * 100, 2) + " pp change 80% of the time.") +
+    mean("Test sensitivity", fmt(power * 100, 1) + "%", "chance this sample size would have caught a real " + fmt(mde * 100, 2) + " pp change.");
+
+  document.getElementById("seq-note").innerHTML = seq.stop
+    ? "Early-call check: at <b>" + frac + "%</b> of the planned sample, the daily-check safety bar is " +
+      fmtP(seq.boundary_p) + ", and your luck-probability is below it, so a properly monitored test could have stopped here."
+    : "Early-call check: at <b>" + frac + "%</b> of the planned sample, the daily-check safety bar is " +
+      fmtP(seq.boundary_p) + " (your luck-probability is <b>" + fmtP(z.p_two_sided) + "</b>). Don't stop before the bar is met; peeking too early produces fake winners.";
+}
+function kpi(cls, label, value, hint) {
+  return '<div class="kpi ' + cls + '"><div class="label">' + label + '</div><div class="value num">' + value + '</div><div class="hint">' + hint + '</div></div>';
+}
+function mean(label, value, hint) {
+  return '<div><span class="m-label">' + label + '</span><b>' + value + '</b><span class="m-hint">' + hint + '</span></div>';
+}
+
+// ------------------------------------------------------------ multitest
+var ARMS = [
+  { name: "control", succ: 806, n: 8000 },
+  { name: "variant_1", succ: 842, n: 8000 },
+  { name: "variant_2", succ: 782, n: 8000 },
+  { name: "variant_3", succ: 1031, n: 8000 }
+];
+function drawArms() {
+  var tb = document.querySelector("#mt-inputs tbody");
+  tb.innerHTML = "";
+  ARMS.forEach(function (arm, i) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = '<td><input value="' + arm.name + '" oninput="ARMS[' + i + '].name = this.value; recalcMt()" style="font:inherit;border:none;background:transparent;color:inherit;width:120px"></td>' +
+      '<td class="num"><input type="number" value="' + arm.succ + '" min="0" oninput="ARMS[' + i + '].succ = +this.value; recalcMt()" style="font:inherit;border:1px solid var(--border);border-radius:8px;padding:4px 8px;width:110px"></td>' +
+      '<td class="num"><input type="number" value="' + arm.n + '" min="1" oninput="ARMS[' + i + '].n = +this.value; recalcMt()" style="font:inherit;border:1px solid var(--border);border-radius:8px;padding:4px 8px;width:110px"></td>' +
+      '<td>' + (i > 0 && ARMS.length > 2 ? '<button class="rm" onclick="ARMS.splice(' + i + ',1); drawArms(); recalcMt()">remove</button>' : "") + '</td>';
+    tb.appendChild(tr);
+  });
+  recalcMt();
+}
+function addVariant() {
+  var i = ARMS.length;
+  ARMS.push({ name: "variant_" + i, succ: 0, n: 1000 });
+  drawArms();
+}
+function recalcMt() {
+  var tb = document.querySelector("#mt-table tbody");
+  tb.innerHTML = "";
+  var ctrl = ARMS[0];
+  var rest = ARMS.slice(1);
+  if (!rest.length) return;
+  if (ctrl.n < 1 || ctrl.succ < 0 || ctrl.succ > ctrl.n) {
+    tb.innerHTML = "<tr><td colspan='5' style='color:var(--danger)'>Check the control row: successes can't be negative or larger than users, and users must be at least 1.</td></tr>";
+    return;
+  }
+  var ps = [], valid = [];
+  rest.forEach(function (arm) {
+    if (arm.n < 1 || arm.succ < 0 || arm.succ > arm.n) { ps.push(null); valid.push(false); return; }
+    try {
+      ps.push(twoProportionZTest(ctrl.succ, ctrl.n, arm.succ, arm.n).p_two_sided);
+      valid.push(true);
+    } catch (e) { ps.push(null); valid.push(false); }
+  });
+  var holm = holmBonferroni(ps.filter(function (p) { return p !== null; }), 0.05);
+  var hIdx = 0;
+  rest.forEach(function (arm, i) {
+    var tr = document.createElement("tr");
+    if (!valid[i]) {
+      tr.innerHTML = "<td>" + arm.name + "</td><td colspan='4' style='color:var(--faint)'>" +
+        "not comparable yet (both arms identical, or successes larger than users)</td>";
+    } else {
+      var h = holm[hIdx++];
+      if (h.rejected) tr.className = "hl";
+      tr.innerHTML = "<td>" + arm.name + "</td>" +
+        "<td class='num'>" + (arm.n ? fmt(arm.succ / arm.n * 100, 2) : "–") + "%</td>" +
+        "<td class='num'>" + fmtP(ps[i]) + "</td><td class='num'>" + fmtP(h.adjusted_p) + "</td>" +
+        "<td>" + (h.rejected ? "<span class='pill ok'>real winner</span>" : "<span class='pill no'>no real difference</span>") + "</td>";
+    }
+    tb.appendChild(tr);
+  });
+}
+
+// ------------------------------------------------------------ plan
+function drawPower(reqN) {
+  var base = +document.getElementById("r-base").value / 100;
+  var mde = +document.getElementById("r-mde").value / 100;
+  var alpha = +document.getElementById("r-alpha").value / 100;
+  var maxN = 12000, step = 150, xs = [], vs = [];
+  for (var n = step; n <= maxN; n += step) { xs.push(n); vs.push(achievedPower(n, base, mde, alpha)); }
+  var container = document.getElementById("power-chart");
+  container.innerHTML = "";
+  var W = 720, H = 280, padL = 52, padR = 46, padT = 14, padB = 34;
+  var svg = el("svg", {viewBox: "0 0 " + W + " " + H, width: "100%", role: "img"}, null);
+  container.appendChild(svg);
+  function X(v) { return padL + (v - xs[0]) / (xs[xs.length - 1] - xs[0]) * (W - padL - padR); }
+  function Y(v) { return padT + (1 - v) * (H - padT - padB); }
+  [0, 0.25, 0.5, 0.75, 1].forEach(function (tv) {
+    el("line", {x1: padL, x2: W - padR, y1: Y(tv), y2: Y(tv), stroke: "#eceef4"}, svg);
+    el("text", {x: padL - 8, y: Y(tv) + 4, "text-anchor": "end", "font-size": 11, fill: "#8a94a8"}, svg).textContent = (tv * 100) + "%";
+  });
+  [0, 3000, 6000, 9000, 12000].forEach(function (tv) {
+    el("text", {x: X(tv), y: H - padB + 18, "text-anchor": "middle", "font-size": 11, fill: "#8a94a8"}, svg).textContent = (tv / 1000) + "k";
+  });
+  var d = "";
+  xs.forEach(function (x, i) { d += (i ? "L" : "M") + X(x).toFixed(1) + " " + Y(vs[i]).toFixed(1); });
+  el("path", {d: d, fill: "none", stroke: "#4f5fe0", "stroke-width": 2.6, "stroke-linecap": "round"}, svg);
+  var y = Y(achievedPower(reqN, base, mde, alpha));
+  el("circle", {cx: X(reqN), cy: y, r: 5.5, fill: "#4f5fe0", stroke: "#fff", "stroke-width": 2}, svg);
+  el("text", {x: X(reqN) + 9, y: y + 4, "font-size": 11.5, "font-weight": 600, fill: "#1c2434"}, svg).textContent = "the plan: " + reqN.toLocaleString();
+}
+function recalcPlan() {
+  var base = +document.getElementById("r-base").value / 100;
+  var mde = +document.getElementById("r-mde").value / 100;
+  var power = +document.getElementById("r-power").value / 100;
+  var alpha = +document.getElementById("r-alpha").value / 100;
+  document.getElementById("p-base").textContent = (base * 100).toFixed(1) + "%";
+  document.getElementById("p-mde").textContent = "+" + (mde * 100).toFixed(2).replace(/\.?0+$/, "") + " pp";
+  document.getElementById("p-power").textContent = (power * 100).toFixed(0) + "%";
+  document.getElementById("p-alpha").textContent = alpha.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+  var n = requiredN(base, mde, alpha, power);
+  document.getElementById("p-n").textContent = n.toLocaleString();
+  document.getElementById("p-days").textContent = Math.ceil(n / 500);
+  drawPower(n);
+}
+
+function showTab(name) {
+  ["analyze", "multitest", "plan"].forEach(function (t) {
+    document.getElementById(t).className = t === name ? "" : "hidden";
+    document.getElementById("tab-" + t).setAttribute("aria-selected", t === name ? "true" : "false");
+  });
+  if (name === "plan") recalcPlan();
+}
+
+recalc();
+drawArms();
+</script>
+</body>
+</html>
