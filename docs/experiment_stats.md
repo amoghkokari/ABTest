@@ -108,3 +108,19 @@ adjustment together.
 ```
 python3 tests/test_experiment_stats.py   # 40 tests
 ```
+
+## Report charts
+
+`abtest/report_charts.py` renders deterministic SVG charts for reports:
+
+```python
+from abtest.report_charts import bar_compare, lift_bar, power_curve
+
+bar_compare(100, 1000, 130, 1000)          # two-arm bars with credible whiskers
+lift_bar(0.03, ci=(0.01, 0.05))           # lift around a zero line
+power_curve(0.10, [0.01, 0.02, 0.03, 0.05])  # sample size per effect size
+```
+
+Every label is XML-escaped, every chart is deterministic (same input, same
+bytes), and titles carry the SYNTHETIC marker. Charts are well-formed XML
+(test-verified with `xml.etree`).
