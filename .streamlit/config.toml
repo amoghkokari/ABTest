@@ -1,14 +1,13 @@
-# ABTest Streamlit theme, following docs/design-system.md.
-# Values map the design tokens to Streamlit's theme options:
-#   --bg -> base, --surface-2 -> secondary surfaces, --accent -> primary,
-#   --text -> text. Verified syntactically with `python -c "import tomllib;
+# ABTest Streamlit theme, following docs/design-system.md (v2, light).
+#   --bg -> base, --surface -> secondary surfaces, --accent -> primary,
+#   --text -> text. Verified with `python -c "import tomllib;
 #   tomllib.load(open('.streamlit/config.toml','rb'))"`.
 [theme]
-base = "dark"
-primaryColor = "#7c8cff"
-backgroundColor = "#0c0f16"
-secondaryBackgroundColor = "#1a2032"
-textColor = "#e8ecf4"
+base = "light"
+primaryColor = "#4f5fe0"
+backgroundColor = "#f6f7fb"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1c2434"
 font = "sans serif"
 
 [server]

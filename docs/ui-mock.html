@@ -6,138 +6,105 @@
 <title>ABTest · Results Console</title>
 <style>
   :root {
-    --bg: #0c0f16;
-    --surface: #141926;
-    --surface-2: #1a2032;
-    --border: #262e44;
-    --border-soft: #1d2436;
-    --text: #e8ecf4;
-    --muted: #8b95ab;
-    --faint: #5c667d;
-    --accent: #7c8cff;
-    --control: #4f8cff;
-    --treatment: #34d399;
-    --danger: #f87171;
-    --warning: #fbbf24;
-    --radius: 14px;
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #f0f2f8;
+    --border: #e4e8f1;
+    --text: #1c2434;
+    --muted: #5f6b81;
+    --faint: #8a94a8;
+    --accent: #4f5fe0;
+    --control: #3b82f6;
+    --treatment: #0fa97e;
+    --danger: #e5484d;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(28,36,52,0.06), 0 4px 16px rgba(28,36,52,0.05);
     --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: var(--bg); }
   body {
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    color: var(--text);
-    background:
-      radial-gradient(1200px 500px at 80% -10%, rgba(124, 140, 255, 0.08), transparent 60%),
-      var(--bg);
-    min-height: 100vh;
-    font-size: 14px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
+    color: var(--text); background: var(--bg);
+    font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
   }
   .num, td.num { font-variant-numeric: tabular-nums; }
 
   /* ---------- top bar ---------- */
-  header {
-    position: sticky; top: 0; z-index: 10;
-    background: rgba(12, 15, 22, 0.85);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border-soft);
-  }
-  .topbar {
-    max-width: 1140px; margin: 0 auto; padding: 14px 24px;
-    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
-  .brand .mark {
-    width: 28px; height: 28px; border-radius: 8px;
-    background: linear-gradient(135deg, #7c8cff, #b06cff);
-    display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff;
-  }
+  header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  .topbar { max-width: 1000px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand .mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #4f5fe0, #7c5fe0); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; }
   .brand small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; }
-  nav { display: flex; gap: 4px; margin-left: 12px; }
-  nav button {
-    font: inherit; color: var(--muted); background: none; border: none;
-    padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 13px;
-  }
+  nav { display: flex; gap: 4px; margin-left: 8px; }
+  nav button { font: inherit; color: var(--muted); background: none; border: none; padding: 8px 13px; border-radius: 10px; cursor: pointer; font-size: 13.5px; font-weight: 500; }
   nav button:hover { color: var(--text); background: var(--surface-2); }
-  nav button[aria-selected="true"] { color: var(--text); background: var(--surface-2); box-shadow: inset 0 -2px 0 var(--accent); }
-  .seed-badge {
-    margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--faint);
-    border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px;
-  }
+  nav button[aria-selected="true"] { color: #fff; background: var(--accent); }
+  .data-badge { margin-left: auto; font-size: 11.5px; color: var(--faint); border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 4px 11px; }
 
-  main { max-width: 1140px; margin: 0 auto; padding: 24px; }
-  .page-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-  .page-head h1 { font-size: 20px; letter-spacing: -0.02em; }
-  .page-head .sub { color: var(--muted); font-size: 13px; }
+  main { max-width: 1000px; margin: 0 auto; padding: 26px 24px 10px; }
 
-  .card {
-    background: var(--surface); border: 1px solid var(--border-soft);
-    border-radius: var(--radius); padding: 20px;
-  }
-  .card h2 { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
-  .grid { display: grid; gap: 14px; }
+  /* ---------- question + answer ---------- */
+  .qa { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; }
+  .qa .question { font-size: 13px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .qa h1 { font-size: 25px; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 10px; }
+  .qa h1 .win { color: var(--treatment); }
+  .qa p { color: var(--muted); font-size: 14.5px; max-width: 760px; }
+  .qa p b { color: var(--text); }
+
+  /* ---------- cards ---------- */
+  .card { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: var(--radius); padding: 22px; }
+  .card h2 { font-size: 16.5px; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 4px; }
+  .card .explain { color: var(--muted); font-size: 13.5px; margin-bottom: 14px; max-width: 720px; }
+  .grid { display: grid; gap: 16px; }
   .kpis { grid-template-columns: repeat(5, 1fr); }
   .cols-2 { grid-template-columns: 3fr 2fr; }
   @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } .cols-2 { grid-template-columns: 1fr; } }
 
-  .kpi .label { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
-  .kpi .value { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; margin-top: 6px; }
-  .kpi .hint { color: var(--faint); font-size: 11.5px; margin-top: 2px; }
-  .kpi.treatment .value { color: var(--treatment); }
-  .kpi.control .value { color: var(--control); }
+  .kpi { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: 14px; padding: 14px 16px; }
+  .kpi .label { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi .value { font-size: 27px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; }
+  .kpi .hint { color: var(--faint); font-size: 12px; margin-top: 2px; }
+  .kpi.t .value { color: var(--treatment); }
+  .kpi.c .value { color: var(--control); }
 
-  .decision {
-    border: 1px solid rgba(52, 211, 153, 0.35);
-    background: linear-gradient(180deg, rgba(52, 211, 153, 0.10), rgba(52, 211, 153, 0.03));
-    border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px;
-    display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap;
-  }
-  .decision .badge-ship {
-    background: var(--treatment); color: #06281c; font-weight: 700; font-size: 12px;
-    border-radius: 999px; padding: 5px 12px; margin-top: 2px; white-space: nowrap;
-  }
-  .decision h3 { font-size: 15px; margin-bottom: 4px; }
-  .decision p { color: var(--muted); font-size: 13px; max-width: 720px; }
-  .decision b { color: var(--text); font-weight: 600; }
-
-  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-top: 10px; flex-wrap: wrap; }
-  .legend span::before { content: ""; display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 7px; vertical-align: 3px; }
+  .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); margin-top: 10px; flex-wrap: wrap; }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 4px; border-radius: 2px; margin-right: 7px; vertical-align: 3px; }
   .legend .c::before { background: var(--control); }
   .legend .t::before { background: var(--treatment); }
   .legend .b::before { background: var(--danger); }
-  .legend .nosw::before { display: none; }
 
-  .statstrip { display: flex; gap: 26px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-soft); }
-  .statstrip div { font-size: 12.5px; color: var(--muted); }
-  .statstrip b { display: block; color: var(--text); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .meaning { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  @media (max-width: 900px) { .meaning { grid-template-columns: repeat(2, 1fr); } }
+  .meaning .m-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .meaning b { display: block; font-size: 16.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .meaning .m-hint { font-size: 11.5px; color: var(--faint); line-height: 1.4; margin-top: 1px; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th { text-align: left; color: var(--faint); font-weight: 500; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-  td { padding: 9px 10px; border-bottom: 1px solid var(--border-soft); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--faint); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--surface-2); }
   tr:last-child td { border-bottom: none; }
-  tr.hl td { background: rgba(52, 211, 153, 0.05); }
+  tr.hl td { background: rgba(15, 169, 126, 0.07); }
   tr.hl td:first-child { box-shadow: inset 3px 0 0 var(--treatment); }
 
-  .pill { font-family: var(--mono); font-size: 11px; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
-  .pill.ok { background: rgba(52, 211, 153, 0.14); color: var(--treatment); }
-  .pill.no { background: rgba(92, 102, 125, 0.18); color: var(--muted); }
-  .pill.stop { background: rgba(248, 113, 113, 0.14); color: var(--danger); }
+  .pill { font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .pill.ok { background: rgba(15, 169, 126, 0.13); color: #0b7a5b; }
+  .pill.no { background: var(--surface-2); color: var(--muted); }
+  .pill.stop { background: rgba(229, 72, 77, 0.12); color: #b3272c; }
 
-  .note { color: var(--faint); font-size: 12px; margin-top: 12px; }
-  .note code, p code { font-family: var(--mono); font-size: 11.5px; background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: 5px; padding: 1px 5px; }
+  .note { color: var(--faint); font-size: 12.5px; margin-top: 12px; }
+  .note code { font-family: var(--mono); font-size: 11.5px; background: var(--surface-2); border-radius: 5px; padding: 1px 6px; }
 
-  /* sliders (Design tab) */
-  .controls { display: grid; gap: 16px; margin-bottom: 6px; }
-  .ctl label { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
-  .ctl output { color: var(--text); font-family: var(--mono); font-size: 12px; }
+  /* ---------- calculator ---------- */
+  .controls { display: grid; gap: 18px; margin-bottom: 8px; }
+  .ctl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .ctl output { color: var(--accent); font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
   input[type="range"] { width: 100%; accent-color: var(--accent); }
-  .result-kpis { display: flex; gap: 26px; flex-wrap: wrap; margin: 18px 0 8px; }
-  .result-kpis b { display: block; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .result-kpis span { color: var(--muted); font-size: 12px; }
+  .result-kpis { display: flex; gap: 30px; flex-wrap: wrap; margin: 18px 0 6px; }
+  .result-kpis b { display: block; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .result-kpis span { color: var(--muted); font-size: 12.5px; }
 
-  footer { max-width: 1140px; margin: 0 auto; padding: 10px 24px 34px; color: var(--faint); font-size: 12px; }
+  footer { max-width: 1000px; margin: 0 auto; padding: 8px 24px 36px; color: var(--faint); font-size: 12.5px; }
   .hidden { display: none; }
   svg text { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
 </style>
@@ -151,123 +118,123 @@
       <div>ABTest<small>Results Console</small></div>
     </div>
     <nav aria-label="Sections">
-      <button id="tab-overview" aria-selected="true" onclick="showTab('overview')">Overview</button>
-      <button id="tab-sequential" aria-selected="false" onclick="showTab('sequential')">Sequential</button>
-      <button id="tab-multitest" aria-selected="false" onclick="showTab('multitest')">Multitest</button>
-      <button id="tab-design" aria-selected="false" onclick="showTab('design')">Design</button>
+      <button id="tab-summary" aria-selected="true" onclick="showTab('summary')">Summary</button>
+      <button id="tab-daily" aria-selected="false" onclick="showTab('daily')">Daily checks</button>
+      <button id="tab-variants" aria-selected="false" onclick="showTab('variants')">All variants</button>
+      <button id="tab-plan" aria-selected="false" onclick="showTab('plan')">Plan next test</button>
     </nav>
-    <span class="seed-badge">synthetic · seed 7 / 11 · no backend</span>
+    <span class="data-badge">synthetic demo data · seed 7 / 11</span>
   </div>
 </header>
 
 <main>
-  <div class="page-head">
-    <h1>Checkout page redesign</h1>
-    <span class="sub">experiment EXP-2026-114 · 14 days · 6,650 users per arm · OBF sequential design (α = 0.05)</span>
-  </div>
-
-  <!-- ================= OVERVIEW ================= -->
-  <section id="overview">
-    <div class="decision">
-      <span class="badge-ship">SHIP B</span>
-      <div>
-        <h3>Decision: ship variant B</h3>
-        <p>Fixed-horizon z-test gives <b class="num">z = 6.154</b>, <b class="num">p = 7.5×10⁻¹⁰</b>;
-        the Bayesian view puts <b class="num">P(treatment &gt; control) ≈ 100%</b> with a 95% credible
-        interval of <b class="num">[11.77%, 13.36%]</b>. The sequential monitor would have stopped this
-        experiment early at <b>look 4 (day 4)</b> under the O'Brien–Fleming spending function, so the
-        result is robust to peeking, not just significant at the end.</p>
-      </div>
+  <!-- ================= SUMMARY ================= -->
+  <section id="summary">
+    <div class="qa">
+      <div class="question">The question we asked</div>
+      <h1>Does the new checkout page convert better? <span class="win">Yes, ship it.</span></h1>
+      <p>The new page converted <b>12.54%</b> of 6,650 users, the old page converted <b>9.22%</b>.
+      That is <b>36% more conversions</b>. The gap is far too large to be luck, it held up at every
+      daily check, and the evidence was already conclusive on <b>day 4 of 14</b>.</p>
     </div>
 
-    <div class="grid kpis" style="margin-bottom:14px">
-      <div class="kpi control"><div class="label">Control rate</div><div class="value num">9.22%</div><div class="hint num">613 / 6,650</div></div>
-      <div class="kpi treatment"><div class="label">Treatment rate</div><div class="value num">12.54%</div><div class="hint num">834 / 6,650</div></div>
-      <div class="kpi"><div class="label">Absolute lift</div><div class="value num">+3.32 pp</div><div class="hint">pooled normal approx.</div></div>
-      <div class="kpi"><div class="label">Relative lift</div><div class="value num">+36.1%</div><div class="hint">9.22% → 12.54%</div></div>
-      <div class="kpi"><div class="label">P(B beats A)</div><div class="value num">~100%</div><div class="hint">Beta–Beta posterior</div></div>
+    <div class="grid kpis" style="margin-bottom:16px">
+      <div class="kpi c"><div class="label">Old page</div><div class="value num">9.22%</div><div class="hint num">613 of 6,650 users</div></div>
+      <div class="kpi t"><div class="label">New page</div><div class="value num">12.54%</div><div class="hint num">834 of 6,650 users</div></div>
+      <div class="kpi"><div class="label">Improvement</div><div class="value num">+36.1%</div><div class="hint">relative lift over the old page</div></div>
+      <div class="kpi"><div class="label">Chance it's real</div><div class="value num">~100%</div><div class="hint">probability the new page is truly better</div></div>
+      <div class="kpi"><div class="label">Users per version</div><div class="value num">6,650</div><div class="hint">3,841 was enough for a solid answer</div></div>
     </div>
 
     <div class="card">
-      <h2>Cumulative conversion rate by day</h2>
+      <h2>Conversion rate over the 14 days</h2>
+      <p class="explain">Each line shows the running conversion rate as users accumulated. The new page
+      (green) pulls ahead of the old page (blue) within days and never looks back.</p>
       <div id="rates-chart"></div>
-      <div class="legend"><span class="c">Control</span><span class="t">Treatment</span></div>
-      <div class="statstrip">
-        <div>z statistic<b>6.154</b></div>
-        <div>p-value (two-sided)<b>7.5×10⁻¹⁰</b></div>
-        <div>95% CI, treatment<b>[11.77%, 13.36%]</b></div>
-        <div>Planned n per arm<b>3,841</b></div>
-        <div>Achieved power<b>95.8%</b></div>
+      <div class="legend"><span class="c">Old page (control)</span><span class="t">New page (variant B)</span></div>
+      <div class="meaning">
+        <div><span class="m-label">Evidence strength</span><b>6.15</b><span class="m-hint">z-score: how many standard deviations apart the pages are. Above ~2 is convincing; 6.15 is overwhelming.</span></div>
+        <div><span class="m-label">Luck probability</span><b>&lt; 1 in a billion</b><span class="m-hint">p-value ≈ 7.5×10⁻¹⁰: the chance of seeing this gap if the pages were actually equal.</span></div>
+        <div><span class="m-label">New page's true rate</span><b>11.8% – 13.4%</b><span class="m-hint">95% credible interval: where the real rate most likely sits, given the data.</span></div>
+        <div><span class="m-label">Users needed</span><b>3,841</b><span class="m-hint">per version, to detect a +2 pp change reliably. We ran 6,650, more than enough.</span></div>
+        <div><span class="m-label">Test sensitivity</span><b>95.8%</b><span class="m-hint">achieved power: the chance this test would have caught a real +2 pp improvement.</span></div>
       </div>
     </div>
   </section>
 
-  <!-- ================= SEQUENTIAL ================= -->
-  <section id="sequential" class="hidden">
-    <div class="card" style="margin-bottom:14px">
-      <h2>Alpha spending monitor (O'Brien–Fleming)</h2>
-      <p style="color:var(--muted); font-size:13px; margin-bottom:12px">
-        Each day is one interim look. The experiment may stop the first day the observed p-value
-        falls at or below the cumulative α boundary; total Type I error stays at 0.05 across all 14 looks.
-      </p>
+  <!-- ================= DAILY CHECKS ================= -->
+  <section id="daily" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <h2>Could we have stopped early?</h2>
+      <p class="explain">We checked the results every day. The <b>safety line</b> (O'Brien–Fleming)
+      says how strong the evidence must be before you are allowed to stop and call the test, without
+      fooling yourself by peeking. It starts almost impossibly high and relaxes as the sample grows.
+      Our evidence crossed it on <b>day 4</b>: same conclusion, 10 days saved.</p>
       <div id="seq-chart"></div>
-      <div class="legend"><span class="b">Cumulative α boundary</span><span class="t">Observed p-value</span><span class="nosw">stopped looks drawn larger</span></div>
+      <div class="legend"><span class="t">Our evidence (z-score)</span><span class="b">Safety line: evidence required to stop</span></div>
     </div>
     <div class="card">
-      <h2>Interim looks</h2>
+      <h2>Day-by-day log</h2>
       <table id="seq-table">
-        <thead><tr><th>Day</th><th>n / arm</th><th>Observed p</th><th>Cumulative α</th><th>Status</th></tr></thead>
+        <thead><tr><th>Day</th><th>Users per version</th><th>Our evidence</th><th>Evidence required</th><th>Status</th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="note">Log scale in the chart: the OBF boundary starts near zero and relaxes toward 0.05;
-      the observed p-value crossed below it on day 4, so a real sequential trial would have ended there with the same decision.</p>
+      <p class="note">Evidence is the z-score: higher = more certain the pages differ. A real sequential
+      trial would have stopped on day 4 and still shipped variant B.</p>
     </div>
   </section>
 
-  <!-- ================= MULTITEST ================= -->
-  <section id="multitest" class="hidden">
+  <!-- ================= ALL VARIANTS ================= -->
+  <section id="variants" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <h2>Conversion rate by variant</h2>
+      <p class="explain">A second study: four new designs tested at once against the same baseline.
+      Only one really stands out; the rest hover around the baseline (dashed line).</p>
+      <div id="mt-chart"></div>
+    </div>
     <div class="card">
-      <h2>Holm–Bonferroni: 4 variants vs control</h2>
-      <p style="color:var(--muted); font-size:13px; margin-bottom:12px">
-        A second synthetic experiment (seed 11): four variants against one control, 8,000 users per arm.
-        Raw p-values are compared against step-down Holm thresholds, keeping the family-wise error rate at 0.05.
-      </p>
+      <h2>Who actually wins?</h2>
+      <p class="explain">Test four variants at once and one will always look best by pure luck. The
+      <b>Holm–Bonferroni correction</b> holds each variant to a stricter bar so the overall
+      error rate stays at 5%. Only <b>variant_3</b> clears it.</p>
       <table id="mt-table">
-        <thead><tr><th>Arm</th><th>Users</th><th>Conversions</th><th>Rate</th><th>Raw p</th><th>Adjusted p</th><th>Verdict</th></tr></thead>
+        <thead><tr><th>Variant</th><th>Users</th><th>Conversion rate</th><th>Raw p-value</th><th>Corrected p-value</th><th>Verdict</th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="note">Only <b>variant_3</b> (true rate 13%) survives correction. The near-null variants
-      (10.2%, 9.8%, 10.4%) are correctly not rejected; their adjusted p-values cap at 1.0.</p>
+      <p class="note">The other three variants' corrected p-values cap at 1.0: no evidence they differ
+      from the baseline. Numbers come from <code>abtest.experiment_stats.holm_bonferroni</code>.</p>
     </div>
   </section>
 
-  <!-- ================= DESIGN ================= -->
-  <section id="design" class="hidden">
+  <!-- ================= PLAN NEXT TEST ================= -->
+  <section id="plan" class="hidden">
     <div class="grid cols-2">
       <div class="card">
-        <h2>Sample size calculator</h2>
+        <h2>How many users does the next test need?</h2>
+        <p class="explain">Small improvements need big samples. Drag the sliders to plan a test that
+        can actually detect the change you care about.</p>
         <div class="controls">
           <div class="ctl"><label>Baseline conversion rate <output id="o-base">10.0%</output></label>
             <input type="range" id="r-base" min="2" max="40" step="0.5" value="10" oninput="recalc()" /></div>
-          <div class="ctl"><label>Minimum detectable effect <output id="o-mde">+2.0 pp</output></label>
+          <div class="ctl"><label>Smallest improvement worth detecting <output id="o-mde">+2 pp</output></label>
             <input type="range" id="r-mde" min="0.5" max="10" step="0.25" value="2" oninput="recalc()" /></div>
-          <div class="ctl"><label>Power target <output id="o-power">80%</output></label>
+          <div class="ctl"><label>Chance of catching a real change <output id="o-power">80%</output></label>
             <input type="range" id="r-power" min="70" max="95" step="1" value="80" oninput="recalc()" /></div>
-          <div class="ctl"><label>Significance level α <output id="o-alpha">0.05</output></label>
+          <div class="ctl"><label>Strictness (α, false-alarm rate) <output id="o-alpha">0.05</output></label>
             <input type="range" id="r-alpha" min="1" max="20" step="0.5" value="5" oninput="recalc()" /></div>
         </div>
         <div class="result-kpis">
-          <div><b class="num" id="o-n">3,841</b><span>users per arm required</span></div>
-          <div><b class="num" id="o-days">8</b><span>days at 1,000 users/day</span></div>
+          <div><b class="num" id="o-n">3,841</b><span>users per version</span></div>
+          <div><b class="num" id="o-days">16</b><span>days at 1,000 visitors/day</span></div>
         </div>
-        <p class="note">Same pooled normal approximation as
-        <code>abtest.experiment_stats.required_sample_size</code>; drag the sliders, the curve follows.</p>
+        <p class="note">Same formula as <code>abtest.experiment_stats.required_sample_size</code>;
+        the browser version reproduces the Python result exactly.</p>
       </div>
       <div class="card">
-        <h2>Power vs sample size</h2>
+        <h2>Chance of catching the change, by sample size</h2>
+        <p class="explain">The curve rises fast at first, then flattens: past a point, extra users buy
+        very little certainty. The dot marks the plan; the green line is the test we just ran.</p>
         <div id="power-chart"></div>
-        <p class="note">The marker shows the required n for the chosen power target;
-        EXP-2026-114 ran to 6,650 per arm, achieving <b>95.8%</b> power for a +2 pp effect.</p>
       </div>
     </div>
   </section>
@@ -275,13 +242,15 @@
 
 <footer>
   All figures computed by the <b>abtest</b> package on synthetic data (experiment seed 7, multitest seed 11).
-  UI mock: one self-contained HTML file, inline SVG charts, no external assets, no network calls.
+  One self-contained HTML file: inline SVG charts, no external assets, no network calls, no backend.
 </footer>
 
 <script>
 "use strict";
 // ---------------------------------------------------------------- data
-// Generated by abtest.example_data + abtest.experiment_stats (deterministic).
+// Real output of the abtest package (deterministic seeds). DAYS: cumulative
+// [conversions, users] per arm. LOOKS: daily sequential check, evidence z
+// vs required z (O'Brien-Fleming). VARIANTS: Holm-Bonferroni study.
 var DAYS = [
   {day:1,  c:[57,500],   t:[62,500]},
   {day:2,  c:[104,1025], t:[130,1025]},
@@ -298,33 +267,33 @@ var DAYS = [
   {day:13, c:[580,6300], t:[795,6300]},
   {day:14, c:[613,6650], t:[834,6650]}
 ];
-var SEQ = [
-  {day:1,  p:0.6253199663,  a:8.815170815523743e-13},
-  {day:2,  p:0.0709399836,  a:5.967760796643518e-7},
-  {day:3,  p:0.0086973441,  a:4.9137530768517124e-5},
-  {day:4,  p:0.0002553112,  a:0.000450252928094308},
-  {day:5,  p:0.0001654555,  a:0.0016343370825486758},
-  {day:6,  p:0.0000167174,  a:0.003386},
-  {day:7,  p:0.0000040579,  a:0.005575},
-  {day:8,  p:0.0000004311,  a:0.009758},
-  {day:9,  p:0.0000000643,  a:0.015379},
-  {day:10, p:0.0000000077,  a:0.022071},
-  {day:11, p:0.0000000008,  a:0.029629},
-  {day:12, p:0.00000000008, a:0.037451},
-  {day:13, p:0.000000000006,a:0.044044},
-  {day:14, p:0.000000000001,a:0.05}
+var LOOKS = [
+  {day:1,  z:0.4883, bz:7.1478, n:500},
+  {day:2,  z:1.8059, bz:4.9923, n:1025},
+  {day:3,  z:2.6237, bz:4.0597, n:1550},
+  {day:4,  z:3.6569, bz:3.5087, n:2075},
+  {day:5,  z:3.7666, bz:3.1497, n:2575},
+  {day:6,  z:4.3047, bz:2.9303, n:2975},
+  {day:7,  z:4.6288, bz:2.7718, n:3325},
+  {day:8,  z:5.1038, bz:2.5843, n:3825},
+  {day:9,  z:5.1823, bz:2.4233, n:4350},
+  {day:10, z:5.5068, bz:2.2891, n:4875},
+  {day:11, z:5.8146, bz:2.1750, n:5400},
+  {day:12, z:5.8138, bz:2.0808, n:5900},
+  {day:13, z:6.1430, bz:2.0137, n:6300},
+  {day:14, z:6.1542, bz:1.9600, n:6650}
 ];
 var VARIANTS = [
-  {arm:"variant_1", users:8000, conv:842,  rate:0.10525,  p:0.3491047080,      adj:1.0,               rej:false},
-  {arm:"variant_2", users:8000, conv:782,  rate:0.09775,  p:0.5257047807,      adj:1.0,               rej:false},
-  {arm:"variant_3", users:8000, conv:1031, rate:0.128875, p:0.0000000241,      adj:0.0000000964,      rej:true},
-  {arm:"variant_4", users:8000, conv:838,  rate:0.10475,  p:0.4047394321,      adj:1.0,               rej:false}
+  {arm:"variant_1", users:8000, conv:842,  rate:0.10525,  p:0.3491047080,  adj:1.0,          rej:false},
+  {arm:"variant_2", users:8000, conv:782,  rate:0.09775,  p:0.5257047807,  adj:1.0,          rej:false},
+  {arm:"variant_3", users:8000, conv:1031, rate:0.12887,  p:0.0000000241,  adj:0.0000000964, rej:true},
+  {arm:"variant_4", users:8000, conv:838,  rate:0.10475,  p:0.4047394321,  adj:1.0,          rej:false}
 ];
+var CONTROL_RATE = 0.10075;
 var STOP_DAY = 4;
 
 // ------------------------------------------------------------ normal dist
 function normCdf(x) {
-  // Abramowitz & Stegun 7.1.26 via erf
   var t = 1 / (1 + 0.2316419 * Math.abs(x));
   var d = 0.3989422804014327 * Math.exp(-x * x / 2) *
     (((((1.330274429 * t - 1.821255978) * t + 1.781477937) * t - 0.356563782) * t + 0.319381530) * t);
@@ -362,120 +331,143 @@ function el(name, attrs, parent) {
 }
 function lineChart(container, opts) {
   container.innerHTML = "";
-  var W = 720, H = opts.height || 300, padL = 54, padR = 16, padT = 14, padB = 34;
+  var W = 720, H = opts.height || 300, padL = 52, padR = 46, padT = 14, padB = 34;
   var svg = el("svg", {viewBox: "0 0 " + W + " " + H, width: "100%", role: "img"}, null);
   container.appendChild(svg);
   var xs = opts.x, ymin = opts.ymin, ymax = opts.ymax;
   function X(x) { return padL + (x - xs[0]) / (xs[xs.length-1] - xs[0]) * (W - padL - padR); }
-  function Y(v) {
-    if (opts.logY) { var lv = Math.log10(Math.max(v, opts.ymin)); return padT + (1 - (lv - Math.log10(opts.ymin)) / (Math.log10(ymax) - Math.log10(opts.ymin))) * (H - padT - padB); }
-    return padT + (1 - (v - ymin) / (ymax - ymin)) * (H - padT - padB);
-  }
-  // y grid
+  function Y(v) { return padT + (1 - (v - ymin) / (ymax - ymin)) * (H - padT - padB); }
   opts.yTicks.forEach(function (tv) {
     var y = Y(tv);
-    el("line", {x1: padL, x2: W - padR, y1: y, y2: y, stroke: "#232b40", "stroke-width": 1}, svg);
-    el("text", {x: padL - 8, y: y + 4, "text-anchor": "end", "font-size": 10.5, fill: "#5c667d"}, svg)
+    el("line", {x1: padL, x2: W - padR, y1: y, y2: y, stroke: "#eceef4", "stroke-width": 1}, svg);
+    el("text", {x: padL - 8, y: y + 4, "text-anchor": "end", "font-size": 11, fill: "#8a94a8"}, svg)
       .textContent = opts.yTickFmt ? opts.yTickFmt(tv) : tv;
   });
-  // x ticks
   opts.xTicks.forEach(function (tv) {
     var x = X(tv);
-    el("line", {x1: x, x2: x, y1: H - padB, y2: H - padB + 4, stroke: "#3a4360"}, svg);
-    el("text", {x: x, y: H - padB + 16, "text-anchor": "middle", "font-size": 10.5, fill: "#5c667d"}, svg)
+    el("text", {x: x, y: H - padB + 18, "text-anchor": "middle", "font-size": 11, fill: "#8a94a8"}, svg)
       .textContent = opts.xTickFmt ? opts.xTickFmt(tv) : tv;
   });
-  // series
   opts.series.forEach(function (s) {
     var d = "";
     for (var i = 0; i < xs.length; i++) {
-      var px = X(xs[i]), py = Y(s.values[i]);
-      d += (i ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1);
+      d += (i ? "L" : "M") + X(xs[i]).toFixed(1) + " " + Y(s.values[i]).toFixed(1);
     }
-    el("path", {d: d, fill: "none", stroke: s.color, "stroke-width": s.width || 2, "stroke-dasharray": s.dash || "none"}, svg);
+    el("path", {d: d, fill: "none", stroke: s.color, "stroke-width": s.width || 2.5, "stroke-dasharray": s.dash || "none", "stroke-linecap": "round"}, svg);
     if (s.dots) {
       s.values.forEach(function (v, i) {
-        var dot = el("circle", {cx: X(xs[i]), cy: Y(v), r: s.mark && s.mark[i] ? 5 : 2.6, fill: s.mark && s.mark[i] ? s.color : "#141926", stroke: s.color, "stroke-width": 1.6}, svg);
+        var dot = el("circle", {cx: X(xs[i]), cy: Y(v), r: s.mark && s.mark[i] ? 5.5 : 3, fill: s.mark && s.mark[i] ? s.color : "#ffffff", stroke: s.color, "stroke-width": 1.8}, svg);
         var t = document.createElementNS(NS, "title");
-        t.textContent = s.tip ? s.tip(i, v) : (v);
+        t.textContent = s.tip ? s.tip(i, v) : v;
         dot.appendChild(t);
       });
+    }
+    if (s.endLabel) {
+      var last = s.values[s.values.length - 1];
+      el("text", {x: X(xs[xs.length-1]) + 8, y: Y(last) + 4, "font-size": 12, "font-weight": 600, fill: s.color}, svg)
+        .textContent = s.endLabel;
     }
   });
   if (opts.annotation) opts.annotation(svg, X, Y);
 }
+function barChart(container, rows, refValue) {
+  container.innerHTML = "";
+  var W = 720, H = 220, padL = 96, padR = 40, padT = 12, padB = 8;
+  var svg = el("svg", {viewBox: "0 0 " + W + " " + H, width: "100%", role: "img"}, null);
+  container.appendChild(svg);
+  var ymin = 0.08, ymax = 0.14, rowH = (H - padT - padB) / rows.length;
+  function X(v) { return padL + (v - ymin) / (ymax - ymin) * (W - padL - padR); }
+  rows.forEach(function (r, i) {
+    var y = padT + i * rowH;
+    el("text", {x: padL - 10, y: y + rowH / 2 + 4, "text-anchor": "end", "font-size": 12, fill: r.rej ? "#0b7a5b" : "#5f6b81", "font-weight": r.rej ? 700 : 400}, svg).textContent = r.label;
+    el("rect", {x: padL, y: y + 6, width: X(r.rate) - padL, height: rowH - 12, rx: 6,
+      fill: r.rej ? "#0fa97e" : "#c3cde0"}, svg);
+    el("text", {x: X(r.rate) + 7, y: y + rowH / 2 + 4, "font-size": 12, "font-weight": 600, fill: "#1c2434"}, svg)
+      .textContent = (r.rate * 100).toFixed(2) + "%";
+  });
+  var x = X(refValue);
+  el("line", {x1: x, x2: x, y1: padT - 4, y2: H - padB, stroke: "#8a94a8", "stroke-width": 1.5, "stroke-dasharray": "5 4"}, svg);
+  el("text", {x: x + 5, y: padT + 4, "font-size": 11, fill: "#8a94a8"}, svg).textContent = "baseline " + (refValue*100).toFixed(1) + "%";
+}
 
-// ------------------------------------------------------------ overview chart
+// ------------------------------------------------------------ summary chart
 function drawRates() {
   lineChart(document.getElementById("rates-chart"), {
     x: DAYS.map(function (d) { return d.day; }),
-    xTicks: [1, 3, 5, 7, 9, 11, 13, 14],
+    xTicks: [1, 2, 4, 6, 8, 10, 12, 14],
     xTickFmt: function (d) { return "day " + d; },
     ymin: 0.08, ymax: 0.14,
     yTicks: [0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14],
     yTickFmt: function (v) { return (v * 100).toFixed(0) + "%"; },
     series: [
-      {color: "#4f8cff", values: DAYS.map(function (d) { return d.c[0] / d.c[1]; }), dots: true,
-        tip: function (i) { return "Control day " + DAYS[i].day + ": " + (DAYS[i].c[0]/DAYS[i].c[1]*100).toFixed(2) + "%"; }},
-      {color: "#34d399", values: DAYS.map(function (d) { return d.t[0] / d.t[1]; }), dots: true,
-        tip: function (i) { return "Treatment day " + DAYS[i].day + ": " + (DAYS[i].t[0]/DAYS[i].t[1]*100).toFixed(2) + "%"; }}
+      {color: "#3b82f6", values: DAYS.map(function (d) { return d.c[0] / d.c[1]; }), dots: true, endLabel: "9.22%",
+        tip: function (i) { return "Old page, day " + DAYS[i].day + ": " + (DAYS[i].c[0]/DAYS[i].c[1]*100).toFixed(2) + "%"; }},
+      {color: "#0fa97e", values: DAYS.map(function (d) { return d.t[0] / d.t[1]; }), dots: true, endLabel: "12.54%",
+        tip: function (i) { return "New page, day " + DAYS[i].day + ": " + (DAYS[i].t[0]/DAYS[i].t[1]*100).toFixed(2) + "%"; }}
     ],
     annotation: function (svg, X, Y) {
-      var x = X(STOP_DAY), y1 = 14, y2 = 300 - 34;
-      el("line", {x1: x, x2: x, y1: y1, y2: y2, stroke: "#f87171", "stroke-width": 1, "stroke-dasharray": "4 4"}, svg);
-      el("text", {x: x + 6, y: 26, "font-size": 10.5, fill: "#f87171"}, svg).textContent = "sequential early stop";
+      var x = X(STOP_DAY);
+      el("line", {x1: x, x2: x, y1: 14, y2: 300 - 34, stroke: "#e5484d", "stroke-width": 1.2, "stroke-dasharray": "4 4"}, svg);
+      el("text", {x: x + 5, y: 28, "font-size": 11, fill: "#b3272c"}, svg).textContent = "early call possible here";
     }
   });
 }
 
-// ------------------------------------------------------------ sequential
+// ------------------------------------------------------------ daily checks
 function drawSeq() {
   lineChart(document.getElementById("seq-chart"), {
-    x: SEQ.map(function (s) { return s.day; }),
+    x: LOOKS.map(function (s) { return s.day; }),
     xTicks: [1, 2, 3, 4, 6, 8, 10, 12, 14],
     xTickFmt: function (d) { return "day " + d; },
-    ymin: 1e-13, ymax: 1, logY: true,
-    yTicks: [1e-12, 1e-10, 1e-8, 1e-6, 1e-4, 1e-2, 1],
-    yTickFmt: function (v) { return v >= 1 ? "1" : ("1e" + Math.round(Math.log10(v))); },
+    ymin: 0, ymax: 8,
+    yTicks: [0, 2, 4, 6, 8],
     series: [
-      {color: "#f87171", values: SEQ.map(function (s) { return s.a; }), width: 1.6},
-      {color: "#34d399", values: SEQ.map(function (s) { return s.p; }), dots: true,
-        mark: SEQ.map(function (s) { return s.day <= STOP_DAY; }),
-        tip: function (i) { return "day " + SEQ[i].day + " · p = " + SEQ[i].p.toExponential(2) + " · boundary " + SEQ[i].a.toExponential(2); }}
-    ]
+      {color: "#e5484d", values: LOOKS.map(function (s) { return s.bz; }), width: 2.2, dash: "6 5"},
+      {color: "#0fa97e", values: LOOKS.map(function (s) { return s.z; }), dots: true,
+        mark: LOOKS.map(function (s) { return s.day === STOP_DAY; }),
+        tip: function (i) { return "day " + LOOKS[i].day + ": our evidence " + LOOKS[i].z.toFixed(2) + " vs required " + LOOKS[i].bz.toFixed(2); }}
+    ],
+    annotation: function (svg, X, Y) {
+      var x = X(STOP_DAY), y = Y(LOOKS[STOP_DAY - 1].z);
+      el("circle", {cx: x, cy: y, r: 8, fill: "none", stroke: "#0fa97e", "stroke-width": 2}, svg);
+      el("text", {x: x + 14, y: y - 6, "font-size": 12, "font-weight": 600, fill: "#0b7a5b"}, svg).textContent = "crossed on day 4";
+      el("text", {x: x + 14, y: y + 8, "font-size": 11, fill: "#8a94a8"}, svg).textContent = "evidence 3.66 ≥ required 3.51";
+    }
   });
   var tb = document.querySelector("#seq-table tbody");
   tb.innerHTML = "";
-  SEQ.forEach(function (s) {
+  LOOKS.forEach(function (s) {
     var tr = document.createElement("tr");
     if (s.day === STOP_DAY) tr.className = "hl";
-    var stopped = s.day >= STOP_DAY;
-    tr.innerHTML = "<td class='num'>" + s.day + "</td><td class='num'>" + DAYS[s.day-1].c[1].toLocaleString() + "</td>" +
-      "<td class='num'>" + fmtP(s.p) + "</td><td class='num'>" + fmtP(s.a) + "</td>" +
-      "<td>" + (s.day === STOP_DAY ? "<span class='pill stop'>STOP</span>"
-        : stopped ? "<span class='pill stop'>would have stopped</span>"
-        : "<span class='pill no'>continue</span>") + "</td>";
+    var status = s.day === STOP_DAY ? "<span class='pill ok'>call it: ship B</span>"
+      : s.day > STOP_DAY ? "<span class='pill no'>would have already stopped</span>"
+      : "<span class='pill no'>keep running</span>";
+    tr.innerHTML = "<td class='num'>" + s.day + "</td><td class='num'>" + s.n.toLocaleString() + "</td>" +
+      "<td class='num'>" + s.z.toFixed(2) + "</td><td class='num'>" + s.bz.toFixed(2) + "</td><td>" + status + "</td>";
     tb.appendChild(tr);
   });
 }
-function fmtP(v) { return v >= 0.001 ? v.toFixed(4) : v.toExponential(2); }
 
-// ------------------------------------------------------------ multitest
+// ------------------------------------------------------------ variants
 function drawMt() {
+  barChart(document.getElementById("mt-chart"),
+    VARIANTS.map(function (v) { return {label: v.arm, rate: v.rate, rej: v.rej}; }),
+    CONTROL_RATE);
   var tb = document.querySelector("#mt-table tbody");
   tb.innerHTML = "";
   VARIANTS.forEach(function (v) {
     var tr = document.createElement("tr");
     if (v.rej) tr.className = "hl";
     tr.innerHTML = "<td>" + v.arm + "</td><td class='num'>" + v.users.toLocaleString() + "</td>" +
-      "<td class='num'>" + v.conv.toLocaleString() + "</td><td class='num'>" + (v.rate*100).toFixed(2) + "%</td>" +
+      "<td class='num'>" + (v.rate*100).toFixed(2) + "%</td>" +
       "<td class='num'>" + fmtP(v.p) + "</td><td class='num'>" + fmtP(v.adj) + "</td>" +
-      "<td>" + (v.rej ? "<span class='pill ok'>rejected</span>" : "<span class='pill no'>not significant</span>") + "</td>";
+      "<td>" + (v.rej ? "<span class='pill ok'>real winner</span>" : "<span class='pill no'>no real difference</span>") + "</td>";
     tb.appendChild(tr);
   });
 }
+function fmtP(v) { return v >= 0.001 ? v.toFixed(3) : v.toExponential(2); }
 
-// ------------------------------------------------------------ design
+// ------------------------------------------------------------ plan
 function drawPower(reqN) {
   var base = +document.getElementById("r-base").value / 100;
   var mde = +document.getElementById("r-mde").value / 100;
@@ -485,17 +477,17 @@ function drawPower(reqN) {
   lineChart(document.getElementById("power-chart"), {
     x: xs, xTicks: [0, 3000, 6000, 9000, 12000],
     xTickFmt: function (v) { return (v/1000) + "k"; },
-    ymin: 0, ymax: 1, height: 260,
+    ymin: 0, ymax: 1, height: 280,
     yTicks: [0, 0.25, 0.5, 0.75, 1],
     yTickFmt: function (v) { return (v*100).toFixed(0) + "%"; },
-    series: [{color: "#7c8cff", values: vs, width: 2.2}],
+    series: [{color: "#4f5fe0", values: vs, width: 2.6}],
     annotation: function (svg, X, Y) {
-      var x = X(reqN), y = Y(achievedPower(reqN, base, mde, alpha));
-      el("circle", {cx: x, cy: y, r: 5, fill: "#7c8cff", stroke: "#0c0f16", "stroke-width": 2}, svg);
-      el("text", {x: x + 8, y: y + 4, "font-size": 10.5, fill: "#e8ecf4"}, svg).textContent = "n = " + reqN.toLocaleString();
+      var y = Y(achievedPower(reqN, base, mde, alpha)), x = X(reqN);
+      el("circle", {cx: x, cy: y, r: 5.5, fill: "#4f5fe0", stroke: "#ffffff", "stroke-width": 2}, svg);
+      el("text", {x: x + 9, y: y + 4, "font-size": 11.5, "font-weight": 600, fill: "#1c2434"}, svg).textContent = "the plan: " + reqN.toLocaleString();
       var x2 = X(6650);
-      el("line", {x1: x2, x2: x2, y1: 14, y2: 260 - 34, stroke: "#34d399", "stroke-width": 1, "stroke-dasharray": "4 4"}, svg);
-      el("text", {x: x2 - 4, y: 28, "font-size": 10.5, fill: "#34d399", "text-anchor": "end"}, svg).textContent = "EXP-2026-114: 6,650";
+      el("line", {x1: x2, x2: x2, y1: 14, y2: 280 - 34, stroke: "#0fa97e", "stroke-width": 1.2, "stroke-dasharray": "4 4"}, svg);
+      el("text", {x: x2 + 5, y: 28, "font-size": 11, fill: "#0b7a5b"}, svg).textContent = "the test we just ran";
     }
   });
 }
@@ -510,17 +502,17 @@ function recalc() {
   document.getElementById("o-alpha").textContent = alpha.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
   var n = requiredN(base, mde, alpha, power);
   document.getElementById("o-n").textContent = n.toLocaleString();
-  document.getElementById("o-days").textContent = Math.ceil(n / 1000 * 2);
+  document.getElementById("o-days").textContent = Math.ceil(n / 500);
   drawPower(n);
 }
 
 // ------------------------------------------------------------ tabs
 function showTab(name) {
-  ["overview", "sequential", "multitest", "design"].forEach(function (t) {
+  ["summary", "daily", "variants", "plan"].forEach(function (t) {
     document.getElementById(t).className = t === name ? "" : "hidden";
     document.getElementById("tab-" + t).setAttribute("aria-selected", t === name ? "true" : "false");
   });
-  if (name === "design") recalc();
+  if (name === "plan") recalc();
 }
 
 drawRates();
